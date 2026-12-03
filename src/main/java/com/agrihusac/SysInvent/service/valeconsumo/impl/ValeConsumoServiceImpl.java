@@ -41,6 +41,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -100,6 +101,7 @@ public class ValeConsumoServiceImpl implements ValeConsumoService {
     @Override
     @Transactional
     public ValeConsumoResponse crear(ValeConsumoRequest request) {
+        validarFechaVale(request.fechaVale());
         CentroCostoEntity centroCosto = obtenerCentroCostoActivo(request.centroCostoId());
         Map<Integer, ProductoEntity> productos = validarDetalleYCatalogos(request);
         Map<Integer, BigDecimal> cantidades = totalizar(request.detalles());
@@ -157,6 +159,7 @@ public class ValeConsumoServiceImpl implements ValeConsumoService {
     @Override
     @Transactional
     public ValeConsumoResponse actualizar(Integer id, ValeConsumoRequest request) {
+        validarFechaVale(request.fechaVale());
         ValeConsumoEntity vale = obtenerVale(id);
         validarEditable(vale);
         CentroCostoEntity centroCosto = obtenerCentroCostoActivo(request.centroCostoId());
@@ -226,6 +229,22 @@ public class ValeConsumoServiceImpl implements ValeConsumoService {
         }
         kardexMovimientoRepository.saveAll(movimientos);
         return convertir(vale);
+    }
+
+    private void validarFechaVale(LocalDate fechaVale) {
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
+        LocalDate fechaMinima = hoy.minusDays(3);
+
+        if (fechaVale == null
+                || fechaVale.isBefore(fechaMinima)
+                || fechaVale.isAfter(hoy)) {
+            throw new ValeConsumoValidationException(
+                    "La fecha del vale debe estar entre "
+                            + fechaMinima
+                            + " y "
+                            + hoy
+                            + ".");
+        }
     }
 
     @Override
