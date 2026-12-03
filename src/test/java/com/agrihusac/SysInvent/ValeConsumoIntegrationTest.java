@@ -19,6 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 import com.agrihusac.SysInvent.model.entity.CategoriaEntity;
 import com.agrihusac.SysInvent.model.entity.ProveedorEntity;
@@ -192,9 +194,12 @@ class ValeConsumoIntegrationTest {
     }
 
     private String payload(String cantidad) {
+        String fechaVale = LocalDate.now(ZoneId.of("America/Lima"))
+                .minusDays(3)
+                .toString();
         return """
                 {
-                  "fechaVale":"2026-10-13",
+                  "fechaVale":"%s",
                   "centroCostoId":%d,
                   "solicitante":"Solicitante de prueba",
                   "motivo":"Prueba de consumo",
@@ -207,7 +212,7 @@ class ValeConsumoIntegrationTest {
                     }]
                   }]
                 }
-                """.formatted(centroCostoId, productoId, destinoId, cantidad);
+                """.formatted(fechaVale, centroCostoId, productoId, destinoId, cantidad);
     }
 
     private void assertStock(String esperado) {
